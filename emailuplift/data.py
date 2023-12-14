@@ -17,7 +17,13 @@ def comparison(df, arm="Womens E-Mail"):
     return sub.reset_index(drop=True)
 
 
+# pre-period only. conversion and spend are outcomes like visit (measured in
+# the 2 weeks after the e-mail) and were in here by mistake. a conversion
+# implies a visit, so it leaks the label.
+PRE_TREATMENT = ["recency", "history", "mens", "womens", "zip_code", "newbie", "channel"]
+
+
 def features(df):
-    X = df.drop(columns=["segment", "visit", "treatment", "customer_id", "history_segment"])
+    X = df[PRE_TREATMENT].copy()
     X = pd.get_dummies(X, columns=["zip_code", "channel"], dtype=float)
     return X
