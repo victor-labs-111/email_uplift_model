@@ -3,6 +3,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 from sklift.metrics import qini_auc_score
 
+from emailuplift.curves import area_above_random
 from emailuplift.data import comparison, features, load
 from emailuplift.splits import split
 
@@ -20,5 +21,6 @@ m1 = LogisticRegression(max_iter=1000).fit(Xtr[train.treatment == 1], train.visi
 m0 = LogisticRegression(max_iter=1000).fit(Xtr[train.treatment == 0], train.visit[train.treatment == 0])
 u_va = m1.predict_proba(Xva)[:, 1] - m0.predict_proba(Xva)[:, 1]
 
-print("qini response", qini_auc_score(valid.visit, r_va, valid.treatment))
-print("qini t-learner", qini_auc_score(valid.visit, u_va, valid.treatment))
+for name, s in [("response", r_va), ("t-learner", u_va)]:
+    print(name, "qini auc (sklift)", round(qini_auc_score(valid.visit, s, valid.treatment), 4),
+          "area above random", round(area_above_random(valid.visit, s, valid.treatment), 2))
