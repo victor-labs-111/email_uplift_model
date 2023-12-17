@@ -11,3 +11,17 @@ def ate(y, t):
     z = stats.norm.ppf(0.975)
     return {"treated_rate": p1, "control_rate": p0, "ate": p1 - p0, "se": se,
             "ci_low": p1 - p0 - z * se, "ci_high": p1 - p0 + z * se, "n_treated": int(n1), "n_control": int(n0)}
+
+
+def balance(X, t):
+    """standardised mean difference per feature, |smd| < 0.1 is the usual rule of thumb"""
+    import pandas as pd
+
+    t = np.asarray(t, int)
+    rows = []
+    for c in X.columns:
+        a, b = X.loc[t == 1, c], X.loc[t == 0, c]
+        pooled = np.sqrt((a.var() + b.var()) / 2)
+        rows.append({"feature": c, "mean_treated": a.mean(), "mean_control": b.mean(),
+                     "smd": 0.0 if pooled == 0 else (a.mean() - b.mean()) / pooled})
+    return pd.DataFrame(rows)
