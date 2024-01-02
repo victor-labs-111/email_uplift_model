@@ -25,3 +25,15 @@ def balance(X, t):
         rows.append({"feature": c, "mean_treated": a.mean(), "mean_control": b.mean(),
                      "smd": 0.0 if pooled == 0 else (a.mean() - b.mean()) / pooled})
     return pd.DataFrame(rows)
+
+
+def ipw_terms(y, t, p):
+    """per-customer contribution if targeted: T Y / p - (1-T) Y / (1-p)"""
+    y, t = np.asarray(y, float), np.asarray(t, int)
+    return t * y / p - (1 - t) * y / (1 - p)
+
+
+def policy_value(y, t, target, p):
+    """incremental visits per targeted customer (ipw, randomised so p is known)"""
+    target = np.asarray(target, bool)
+    return float(np.mean(ipw_terms(y, t, p)[target]))

@@ -20,3 +20,18 @@ for m in [Response(), SLearner(), TLearner(), ClassTransform()]:
     s = m.score(Xva)
     print(f"{m.name:16s} qini auc (sklift) {qini_auc_score(valid.visit, s, valid.treatment):.4f}"
           f"  area above random {area_above_random(valid.visit, s, valid.treatment):.2f}")
+
+# policies at a 30% budget on test
+import numpy as np  # noqa: E402
+
+from emailuplift.effects import policy_value  # noqa: E402
+
+BUDGET = 0.3
+Xte = features(test)
+yt, tt = test.visit.values, test.treatment.values
+print("random 30%", round(1000 * policy_value(yt, tt, np.random.default_rng(0).random(len(yt)) < BUDGET, 0.5), 2))
+for m in [Response(), TLearner()]:
+    m.fit(Xtr, train.treatment, train.visit)
+    s = m.score(Xte)
+    target = s >= np.quantile(s, 1 - BUDGET)
+    print(m.name, round(1000 * policy_value(yt, tt, target, 0.5), 2), "incremental visits per 1000")
