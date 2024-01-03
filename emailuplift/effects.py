@@ -1,9 +1,20 @@
+"""Average effects, balance and policy values.
+
+ATE on a randomised subset = difference in visit rates (treated - control).
+
+Policy value (incremental visits): for a targeting set S chosen from x only,
+    Δ(S) = (1/N) Σ_i 1(i ∈ S) [ T_i Y_i / p  -  (1 - T_i) Y_i / (1 - p) ]
+with p the design propensity and N = ALL customers being evaluated (not |S|),
+i.e. extra visits per customer in the population compared with e-mailing
+nobody. Multiply by 1000 for "per 1,000 customers". Divide by |S|/N for
+"per e-mail sent".
+"""
 import numpy as np
+import pandas as pd
 from scipy import stats
 
 
 def ate(y, t):
-    """difference in visit rates treated - control, normal approx CI"""
     y, t = np.asarray(y, float), np.asarray(t, int)
     p1, p0 = y[t == 1].mean(), y[t == 0].mean()
     n1, n0 = (t == 1).sum(), (t == 0).sum()
@@ -14,9 +25,7 @@ def ate(y, t):
 
 
 def balance(X, t):
-    """standardised mean difference per feature, |smd| < 0.1 is the usual rule of thumb"""
-    import pandas as pd
-
+    """standardised mean difference per pre-treatment feature"""
     t = np.asarray(t, int)
     rows = []
     for c in X.columns:
@@ -34,6 +43,6 @@ def ipw_terms(y, t, p):
 
 
 def policy_value(y, t, target, p):
-    """incremental visits per targeted customer (ipw, randomised so p is known)"""
+    """Δ(S) as defined above; target is a boolean array (who gets the e-mail)"""
     target = np.asarray(target, bool)
-    return float(np.mean(ipw_terms(y, t, p)[target]))
+    return float(np.sum(ipw_terms(y, t, p)[target]) / len(target))

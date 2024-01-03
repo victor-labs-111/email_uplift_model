@@ -11,3 +11,13 @@ def test_spec_example():
     r = ate(y, t)
     assert r["ate"] == pytest.approx(0.03)
     assert r["ci_low"] < 0.03 < r["ci_high"]
+
+
+def test_policy_denominator_is_all_customers():
+    from emailuplift.effects import policy_value
+
+    y = np.array([1, 0, 1, 0])
+    t = np.array([1, 0, 0, 1])
+    target = np.array([True, True, False, False])
+    # targeted contributions 2 + 0, divided by N=4 (not |S|=2)
+    assert policy_value(y, t, target, 0.5) == pytest.approx(0.5)

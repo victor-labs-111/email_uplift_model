@@ -34,4 +34,4 @@ for m in [Response(), TLearner()]:
     m.fit(Xtr, train.treatment, train.visit)
     s = m.score(Xte)
     target = s >= np.quantile(s, 1 - BUDGET)
-    print(m.name, round(1000 * policy_value(yt, tt, target, 0.5), 2), "incremental visits per 1000")
+    print(m.name, round(1000 * policy_value(yt, tt, target, 0.5), 2), "incremental visits per 1000 customers")
