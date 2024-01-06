@@ -26,7 +26,7 @@ for m in [Response(), SLearner(), TLearner(), ClassTransform()]:
 # test unchanged. test is only looked at here
 import numpy as np  # noqa: E402
 
-from emailuplift.effects import policy_value  # noqa: E402
+from emailuplift.effects import bootstrap_policies, policy_value  # noqa: E402
 
 BUDGET = 0.3
 Xte = features(test)
@@ -38,9 +38,14 @@ qa = {n: area_above_random(valid.visit, m.score(Xva), valid.treatment) for n, m 
 best = max(qa, key=qa.get)
 print("selected on valid:", best)
 
-print("random 30%", round(1000 * BUDGET * policy_value(yt, tt, np.ones(len(yt), bool), 0.5), 2))
+targets = {"everyone": np.ones(len(yt), bool)}
 for name in ["response", best]:
     thr = np.quantile(fitted[name].score(Xva), 1 - BUDGET)
-    target = fitted[name].score(Xte) > thr
-    print(name, f"share {target.mean():.3f}", round(1000 * policy_value(yt, tt, target, 0.5), 2),
-          "incremental visits per 1000 customers")
+    targets[name] = fitted[name].score(Xte) > thr
+draws = bootstrap_policies(yt, tt, targets, 0.5, n_boot=2000)
+draws["random"] = BUDGET * draws["everyone"]
+draws[f"{best}-response"] = draws[best] - draws["response"]
+draws[f"{best}-random"] = draws[best] - draws["random"]
+for k in draws.columns:
+    lo, hi = np.percentile(draws[k], [2.5, 97.5])
+    print(f"{k:24s} {1000 * draws[k].mean():7.2f}  [{1000 * lo:6.2f}, {1000 * hi:6.2f}] per 1000 customers")

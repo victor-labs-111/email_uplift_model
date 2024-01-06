@@ -46,3 +46,19 @@ def policy_value(y, t, target, p):
     """Δ(S) as defined above; target is a boolean array (who gets the e-mail)"""
     target = np.asarray(target, bool)
     return float(np.sum(ipw_terms(y, t, p)[target]) / len(target))
+
+
+def bootstrap_policies(y, t, targets, p, n_boot=2000, seed=0):
+    """customer-level bootstrap of Δ for several policies at once (paired: the
+    same resampled customers for every policy). targets: dict name -> bool array.
+    Returns (draws DataFrame [n_boot x policies])."""
+    rng = np.random.default_rng(seed)
+    w = ipw_terms(y, t, p)
+    n = len(w)
+    contrib = {k: w * np.asarray(v, bool) for k, v in targets.items()}
+    draws = {k: np.empty(n_boot) for k in targets}
+    for b in range(n_boot):
+        idx = rng.integers(0, n, n)
+        for k, c in contrib.items():
+            draws[k][b] = c[idx].sum() / n
+    return pd.DataFrame(draws)
