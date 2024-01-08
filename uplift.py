@@ -11,11 +11,12 @@ from emailuplift.splits import check_disjoint, make_splits
 full = load()
 splits = make_splits(full)
 print(check_disjoint(splits))
-df = comparison(full).merge(splits, on="customer_id")
+df, p = comparison(full, "womens")
+df = df.merge(splits, on="customer_id")
 train, valid, test = (df[df.split == s] for s in ["train", "valid", "test"])
 Xtr, Xva = features(train), features(valid)
 
-for m in [Response(), SLearner(), TLearner(), ClassTransform()]:
+for m in [Response(), SLearner(), TLearner(), ClassTransform(p)]:
     m.fit(Xtr, train.treatment, train.visit)
     s = m.score(Xva)
     print(f"{m.name:16s} qini auc (sklift) {qini_auc_score(valid.visit, s, valid.treatment):.4f}"
@@ -32,7 +33,7 @@ BUDGET = 0.3
 Xte = features(test)
 yt, tt = test.visit.values, test.treatment.values
 fitted = {}
-for m in [Response(), SLearner(), TLearner(), ClassTransform()]:
+for m in [Response(), SLearner(), TLearner(), ClassTransform(p)]:
     fitted[m.name] = m.fit(Xtr, train.treatment, train.visit)
 qa = {n: area_above_random(valid.visit, m.score(Xva), valid.treatment) for n, m in fitted.items() if n != "response"}
 best = max(qa, key=qa.get)
@@ -42,7 +43,7 @@ targets = {"everyone": np.ones(len(yt), bool)}
 for name in ["response", best]:
     thr = np.quantile(fitted[name].score(Xva), 1 - BUDGET)
     targets[name] = fitted[name].score(Xte) > thr
-draws = bootstrap_policies(yt, tt, targets, 0.5, n_boot=2000)
+draws = bootstrap_policies(yt, tt, targets, p, n_boot=2000)
 draws["random"] = BUDGET * draws["everyone"]
 draws[f"{best}-response"] = draws[best] - draws["response"]
 draws[f"{best}-random"] = draws[best] - draws["random"]

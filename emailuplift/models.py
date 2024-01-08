@@ -1,5 +1,5 @@
 import numpy as np
-from sklearn.linear_model import LogisticRegression
+from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -55,15 +55,20 @@ class TLearner:
 
 
 class ClassTransform:
-    """jaskowski & jaroszewicz: z = 1 if (treated and visit) or (control and no visit),
-    uplift = 2 P(z=1|x) - 1. needs 50/50 treatment"""
+    """jaskowski & jaroszewicz. the 0/1 version (z = ty + (1-t)(1-y),
+    uplift = 2P(z=1)-1) only works with a 50/50 split. for "any e-mail" p = 2/3,
+    so use the transformed outcome instead: z = T Y / p - (1-T) Y / (1-p) has
+    E[z | x] = uplift(x), regress z on x"""
     name = "class_transform"
 
+    def __init__(self, p):
+        self.p = p
+
     def fit(self, X, t, y):
-        t, y = np.asarray(t), np.asarray(y)
-        z = (t * y + (1 - t) * (1 - y)).astype(int)
-        self.m = _clf().fit(X, z)
+        t, y = np.asarray(t, float), np.asarray(y, float)
+        z = t * y / self.p - (1 - t) * y / (1 - self.p)
+        self.m = make_pipeline(StandardScaler(), LinearRegression()).fit(X, z)
         return self
 
     def score(self, X):
-        return 2 * self.m.predict_proba(X)[:, 1] - 1
+        return self.m.predict(X)
