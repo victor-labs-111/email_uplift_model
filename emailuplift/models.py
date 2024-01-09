@@ -72,3 +72,7 @@ class ClassTransform:
 
     def score(self, X):
         return self.m.predict(X)
+
+
+def all_models(p):
+    return [Response(), SLearner(), TLearner(), ClassTransform(p)]
