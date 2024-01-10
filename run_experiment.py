@@ -11,7 +11,7 @@ Protocol (fixed before looking at any outcome model results):
   * customers split 60/20/20 once (results/splits.csv)
   * models fit on train; the uplift model used for the policy is the one with
     the largest Qini area on VALIDATION; the response policy is prespecified
-    (response)
+    (response_gbm)
   * budget: e-mail 30% of customers. Each policy's score threshold is the 70th
     percentile of its validation scores and is applied unchanged to test
   * test set is only used for the final numbers below
@@ -31,7 +31,7 @@ from emailuplift.models import all_models  # noqa: E402
 from emailuplift.splits import check_disjoint, make_splits  # noqa: E402
 
 BUDGET = 0.30
-RESPONSE_POLICY = "response"
+RESPONSE_POLICY = "response_gbm"
 N_BOOT = 2000
 OUT = Path("results")
 
