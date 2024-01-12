@@ -33,11 +33,22 @@ from emailuplift.splits import check_disjoint, make_splits  # noqa: E402
 BUDGET = 0.30
 RESPONSE_POLICY = "response_gbm"
 N_BOOT = 2000
+SUBGROUPS = ["womens", "mens", "newbie", "channel", "zip_code"]
 OUT = Path("results")
 
 
 def ci(draws):
     return float(np.percentile(draws, 2.5)), float(np.percentile(draws, 97.5))
+
+
+def subgroup_effects(sub):
+    rows = []
+    for col in SUBGROUPS:
+        for val, g in sub.groupby(col):
+            a = ate(g["visit"], g["treatment"])
+            rows.append({"subgroup": col, "value": val, "n": len(g), **{k: a[k] for k in
+                         ["treated_rate", "control_rate", "ate", "ci_low", "ci_high"]}})
+    return pd.DataFrame(rows)
 
 
 def main(which):
@@ -63,6 +74,7 @@ def main(which):
         bal = pd.concat([bal, balance(X[m].reset_index(drop=True), t[m]).assign(split=s)])
     bal.to_csv(OUT / f"balance_{which}.csv", index=False, float_format="%.4f")
     effects = {s: ate(y[m], t[m]) for s, m in [("all", np.ones(len(y), bool))] + list(part.items())}
+    subgroup_effects(sub).to_csv(OUT / f"subgroups_{which}.csv", index=False, float_format="%.4f")
 
     # models
     tr, va, te = part["train"], part["valid"], part["test"]
