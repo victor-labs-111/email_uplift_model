@@ -20,11 +20,15 @@ import argparse
 import json
 from pathlib import Path
 
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from sklift.metrics import qini_auc_score  # noqa: E402
 
-from emailuplift.curves import area_above_random  # noqa: E402
+from emailuplift.curves import area_above_random, qini_curve  # noqa: E402
 from emailuplift.data import comparison, features, load  # noqa: E402
 from emailuplift.effects import ate, balance, bootstrap_policies, ipw_terms, policy_value  # noqa: E402
 from emailuplift.models import all_models  # noqa: E402
@@ -127,6 +131,32 @@ def main(which):
         diffs.append({"policy": a, "vs": b, "diff_per_1000_customers": 1000 * (point[a] - point[b]),
                       "ci_low": 1000 * lo, "ci_high": 1000 * hi, "share_boot_positive": float((d > 0).mean())})
     pd.DataFrame(diffs).to_csv(OUT / f"policy_diff_{which}.csv", index=False, float_format="%.3f")
+
+    # plots (test)
+    fig, ax = plt.subplots(1, 2, figsize=(11, 4))
+    for name in [RESPONSE_POLICY, best, "t_learner_logit", "s_learner_gbm"]:
+        if name in scores and name not in [l.get_label() for l in ax[0].get_lines()]:
+            x, q = qini_curve(yt, scores[name][1], tt)
+            ax[0].plot(x / len(yt), q, label=name)
+    x, q = qini_curve(yt, np.zeros(len(yt)), tt)
+    ax[0].plot([0, 1], [0, q[-1]], "k--", label="random")
+    ax[0].set_xlabel("share of test customers targeted")
+    ax[0].set_ylabel("incremental visits (Qini)")
+    ax[0].legend(fontsize=8)
+    ax[0].set_title(f"Qini, test ({which} vs no e-mail)")
+    fracs = np.linspace(0.05, 1, 20)
+    for name in [RESPONSE_POLICY, best]:
+        s_te = scores[name][1]
+        vals = [1000 * policy_value(yt, tt, s_te >= np.quantile(s_te, 1 - f), p) for f in fracs]
+        ax[1].plot(fracs, vals, marker=".", label=name)
+    ax[1].plot(fracs, 1000 * fracs * point["email_everyone"], "k--", label="random")
+    ax[1].axvline(BUDGET, color="grey", lw=0.8)
+    ax[1].set_xlabel("budget (share e-mailed, test quantiles)")
+    ax[1].set_ylabel("incremental visits per 1000 customers")
+    ax[1].legend(fontsize=8)
+    ax[1].set_title("value vs budget (test, descriptive)")
+    fig.tight_layout()
+    fig.savefig(OUT / f"curves_{which}.png", dpi=120)
 
     summary = {"comparison": which, "design_propensity": p, "budget": BUDGET, "split_sizes_all_customers": sizes,
                "rows_in_comparison": len(sub), "effects": effects, "selected_uplift_model": best,
