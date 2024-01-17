@@ -1,0 +1,9 @@
+model,qini_area_valid,qini_area_test,sklift_qini_auc_test
+response_logit,11.58722,18.23323,0.03526
+response_gbm,9.31376,15.55166,0.03007
+s_learner_logit,43.72178,24.35753,0.04710
+t_learner_logit,43.84952,24.28153,0.04695
+class_transform_logit,37.36376,19.29201,0.03730
+s_learner_gbm,35.24819,23.30359,0.04506
+t_learner_gbm,30.76305,15.71584,0.03039
+class_transform_gbm,39.68893,25.20198,0.04873

@@ -1,0 +1,92 @@
+{
+  "comparison": "any",
+  "design_propensity": 0.6666666666666666,
+  "budget": 0.3,
+  "split_sizes_all_customers": {
+    "train": 38400,
+    "test": 12801,
+    "valid": 12799
+  },
+  "rows_in_comparison": 64000,
+  "effects": {
+    "all": {
+      "treated_rate": 0.16704923408441466,
+      "control_rate": 0.10616727682343002,
+      "ate": 0.06088195726098464,
+      "se": 0.0027772362622871093,
+      "ci_low": 0.055438674210343264,
+      "ci_high": 0.06632524031162601,
+      "n_treated": 42694,
+      "n_control": 21306
+    },
+    "train": {
+      "treated_rate": 0.16821517801374142,
+      "control_rate": 0.10567897371714643,
+      "ate": 0.06253620429659498,
+      "se": 0.003585397177433181,
+      "ci_low": 0.05550895495855438,
+      "ci_high": 0.06956345363463558,
+      "n_treated": 25616,
+      "n_control": 12784
+    },
+    "valid": {
+      "treated_rate": 0.1671351604591239,
+      "control_rate": 0.1044355785026989,
+      "ate": 0.06269958195642501,
+      "se": 0.0061849545691133505,
+      "ci_low": 0.0505772937549464,
+      "ci_high": 0.07482187015790363,
+      "n_treated": 8538,
+      "n_control": 4261
+    },
+    "test": {
+      "treated_rate": 0.16346604215456675,
+      "control_rate": 0.10936399906125323,
+      "ate": 0.054102043093313526,
+      "se": 0.006234708622392012,
+      "ci_low": 0.04188223873932385,
+      "ci_high": 0.06632184744730321,
+      "n_treated": 8540,
+      "n_control": 4261
+    }
+  },
+  "selected_uplift_model": "class_transform_gbm",
+  "response_policy": "response_gbm",
+  "policy_info": {
+    "response_gbm": {
+      "threshold_from_valid": 0.19163846207887278,
+      "share_targeted_test": 0.29942973205218343
+    },
+    "class_transform_gbm": {
+      "threshold_from_valid": 0.07041528705614018,
+      "share_targeted_test": 0.3012264666822905
+    },
+    "s_learner_logit": {
+      "threshold_from_valid": 0.07582637097236739,
+      "share_targeted_test": 0.3016951800640575
+    },
+    "t_learner_logit": {
+      "threshold_from_valid": 0.07591748091761985,
+      "share_targeted_test": 0.3005233966096399
+    },
+    "class_transform_logit": {
+      "threshold_from_valid": 0.07643677790769962,
+      "share_targeted_test": 0.29443012264666824
+    },
+    "s_learner_gbm": {
+      "threshold_from_valid": 0.07054253956778332,
+      "share_targeted_test": 0.29716428404030937
+    },
+    "t_learner_gbm": {
+      "threshold_from_valid": 0.07716180455061211,
+      "share_targeted_test": 0.2955237872041247
+    }
+  },
+  "max_abs_smd": 0.040971723948860055,
+  "n_boot": 2000,
+  "ipw_check_email_everyone_equals_ate_test": [
+    0.054370752284977744,
+    0.054102043093313526
+  ],
+  "ipw_terms_mean_test": 0.054370752284977744
+}

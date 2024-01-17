@@ -1,0 +1,4 @@
+policy,vs,diff_per_1000_customers,ci_low,ci_high,share_boot_positive
+t_learner_logit,random_30pct,5.809,-1.593,13.304,0.940
+t_learner_logit,response_gbm,-4.216,-12.648,3.982,0.154
+response_gbm,random_30pct,10.025,2.366,18.062,0.996

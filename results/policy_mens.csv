@@ -1,0 +1,10 @@
+policy,role,share_targeted,incr_visits_per_1000_customers,ci_low,ci_high,incr_visits_per_1000_emails
+random_30pct,,0.300,20.415,15.488,25.484,68.051
+response_gbm,,0.300,32.148,22.058,42.714,107.115
+class_transform_logit,selected_uplift,0.303,22.762,12.672,32.618,75.194
+email_everyone,,1.000,68.051,51.625,84.947,68.051
+s_learner_logit,,0.305,20.415,10.084,30.512,66.949
+t_learner_logit,,0.304,20.181,9.621,30.271,66.281
+s_learner_gbm,,0.291,22.293,12.437,31.444,76.613
+t_learner_gbm,,0.291,24.639,15.018,34.964,84.746
+class_transform_gbm,,0.291,28.394,19.242,38.021,97.581
