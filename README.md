@@ -111,6 +111,15 @@ Differences (paired bootstrap, `results/policy_diff_womens.csv`):
 Secondary comparisons: `results/policy_mens.csv`, `results/policy_any.csv`
 and the matching diff, qini and subgroup files.
 
+### Response model vs uplift model (the exercise)
+
+A response model estimates P(visit | e-mail, x) = P(visit | no e-mail, x) +
+uplift(x). Ranking by it puts customers who would visit anyway at the top
+whenever baseline varies more than uplift. In this data the two happen to move
+together for the womens-buyer subgroup, so the response ranker isn't penalised
+much. In a population where loyal customers visit regardless, it would spend
+the budget on them.
+
 ## Checks
 
 * `tests/test_effects.py`: the spec example (12/100 treated vs 9/100 control →
