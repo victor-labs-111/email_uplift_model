@@ -144,6 +144,19 @@ python run_experiment.py --comparison any
 pytest
 ```
 
+## Caveats
+
+* One experiment, one retailer, one two-week window in 2008. "Visit" is the
+  outcome, not revenue.
+* Only seven coarse pre-treatment features. Most of the heterogeneity is
+  carried by the mens/womens purchase flags.
+* Model hyperparameters are fixed defaults, no tuning. The validation-based
+  selection between uplift models is itself noisy (see above).
+* Bootstrap CIs are conditional on the fitted models (models are not refit per
+  resample).
+* Uplift estimates are about randomised e-mail assignment in this population.
+  They say nothing about other channels, times or customer bases.
+
 ## Layout
 
 ```
@@ -153,3 +166,11 @@ notebooks/    01_explore.ipynb
 results/      splits, balance, subgroups, qini, policy, policy_diff, summary json, curves png
 tests/
 ```
+
+## References
+
+* Hillstrom, K. (2008). The MineThatData E-Mail Analytics And Data Mining Challenge.
+* Radcliffe, N. J. (2007). Using control groups to target on predicted lift. Direct Marketing Analytics Journal.
+* Jaskowski, M. & Jaroszewicz, S. (2012). Uplift modeling for clinical trial data. ICML Workshop.
+* Künzel, Sekhon, Bickel & Yu (2019). Metalearners for estimating heterogeneous treatment effects. PNAS.
+* Gutierrez, P. & Gérardy, J.-Y. (2017). Causal Inference and Uplift Modelling: A Review of the Literature. PMLR 67.
