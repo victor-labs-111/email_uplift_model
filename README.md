@@ -163,7 +163,7 @@ pytest
 emailuplift/  data.py splits.py effects.py curves.py models.py
 run_experiment.py
 notebooks/    01_explore.ipynb
-results/      splits, balance, subgroups, qini, policy, policy_diff, summary json, curves png
+results/      splits, balance, subgroups, qini, policy, policy_diff, targets (who each policy e-mails on test), summary json, curves png
 tests/
 ```
 

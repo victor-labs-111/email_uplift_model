@@ -107,6 +107,13 @@ def main(which):
     targets["email_everyone"] = np.ones(len(yt), bool)
     targets["email_nobody"] = np.zeros(len(yt), bool)
 
+    # who each policy e-mails on test, so the policy values can be re-checked independently
+    tgt = pd.DataFrame({"customer_id": sub.loc[te, "customer_id"].values})
+    for k, v in targets.items():
+        if k not in ("email_everyone", "email_nobody"):
+            tgt[k] = v.astype(int)
+    tgt.to_csv(OUT / f"targets_{which}.csv", index=False)
+
     draws = bootstrap_policies(yt, tt, targets, p, n_boot=N_BOOT)
     # random 30%: expected value = BUDGET * value of e-mailing everyone (exact in expectation)
     draws["random_30pct"] = BUDGET * draws["email_everyone"]
