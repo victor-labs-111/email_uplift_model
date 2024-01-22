@@ -2,6 +2,6 @@ __pycache__/
 *.pyc
 .venv/
 .DS_Store
-data/*.csv
 .ipynb_checkpoints/
 .pytest_cache/
+data/*.csv
